@@ -35,14 +35,14 @@ $$\mathcal{L}_{total} = W_{spa}\mathcal{L}_{spa} + W_{exp}\mathcal{L}_{exp} + W_
 
 ```text
 Zero-Reference-Low-Light-Enhancement-from-Scratch/
-├── data.py        # [Member A] PyTorch DataLoader for LOL, ExDark, and SICE benchmarks
-├── model.py       # [Member A] PyTorch implementation of Conditioned 7-layer DCE-Net
-├── losses.py      # [Member A] Custom tensor loss implementations (L_spa, L_exp, L_col, L_tv)
-├── train.py       # [Member A] Training loop and checkpoint management
-├── enhance.py     # [Member A] End-to-end dynamic feature routing and enhancement execution
-├── features.py    # [Member B] OpenCV statistical feature extraction (Luminance, Variance, Entropy, Noise)
-├── regimes.py     # [Member B] Synthetic image darkening and noise degradation labeller
-├── router.py      # [Member B] Scikit-Learn Random Forest parameter router training & evaluation
-├── evaluate.py    # [Member B] Classical baselines (Gamma, HE, CLAHE) and metrics (PSNR, SSIM, NIQE)
-├── noise.py       # [Member B] Synthetic Gaussian & Poisson-Gaussian noise generator
-└── detect.py     # [Member B] Downstream object detection evaluation harness (YOLOv8 mAP@0.5)
+├── data.py        
+├── model.py      
+├── losses.py      
+├── train.py      
+├── enhance.py   
+├── features.py    
+├── regimes.py    
+├── router.py      
+├── evaluate.py    
+├── noise.py       
+└── detect.py     
