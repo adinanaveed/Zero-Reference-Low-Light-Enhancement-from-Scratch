@@ -1,3 +1,4 @@
+import sys
 import numpy as np, cv2, torch
 from skimage.metrics import peak_signal_noise_ratio as psnr, structural_similarity as ssim
 from data import LOLDataset
@@ -30,7 +31,7 @@ def score(pred, gt):
 if __name__ == "__main__":
     dev = "cuda" if torch.cuda.is_available() else "cpu"
     model = DCENet().to(dev)
-    model.load_state_dict(torch.load(CKPT, map_location=dev)); model.eval()
+    model.load_state_dict(torch.load(sys.argv[1] if len(sys.argv) > 1 else CKPT, map_location=dev)); model.eval()
 
     ds = LOLDataset(split="test", with_gt=True)
     res = {k: [] for k in ["no enhancement", "gamma 0.4", "hist eq", "CLAHE", "Zero-DCE (ours)"]}
