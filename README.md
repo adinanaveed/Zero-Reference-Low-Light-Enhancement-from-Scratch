@@ -21,8 +21,9 @@ An end-to-end evaluation and adaptive routing framework built on **Zero-DCE** (i
    - **Color Constancy Loss ($\mathcal{L}_{col}$):** Enforces Gray-World RGB channel balance (tested at $w_{\text{col}} = 5$ and $w_{\text{col}} = 20$).
    - **Illumination Smoothness Loss ($\mathcal{L}_{tv}$):** Regularizes spatial gradients of the learned curve maps.
 
-   $$\mathcal{L}_{total} = W_{spa}\mathcal{L}_{spa} + W_{exp}\mathcal{L}_{exp} + W_{col}\mathcal{L}_{col} + W_{tv}\mathcal{L}_{tv}$$
-   
+   ```math
+\mathcal{L}_{\text{total}} = W_{\text{spa}}\mathcal{L}_{\text{spa}} + W_{\text{exp}}\mathcal{L}_{\text{exp}} + W_{\text{col}}\mathcal{L}_{\text{col}} + W_{\text{tv}}\mathcal{L}_{\text{tv}}
+
 3. **Loss Ablation Study (`ablation_report.py`):**
    Retraining four single-loss-removed variants confirmed that **exposure control ($\mathcal{L}_{exp}$)** and **color constancy ($\mathcal{L}_{col}$)** are the two indispensable terms governing reconstruction quality.
 
