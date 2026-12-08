@@ -1,6 +1,6 @@
 # Adaptive Low-Light Image Enhancement for Nighttime Object Detection
 
-An end-to-end evaluation and adaptive routing framework built on **Zero-DCE** (implemented from scratch in PyTorch without high-level training wrappers) paired with a frozen **YOLOv8n** object detector. We investigate whether low-light enhancement actually improves downstream object detection across noise levels ($\sigma \in \{0, 10, 25\}$), conduct a single-loss-removed ablation study, and build an adaptive router (comparing a **200-tree Random Forest** and a **Neural MLP**) that selectively assigns no, weak, or strong enhancement per image.
+An end-to-end evaluation and adaptive routing framework built on **Zero-DCE** (implemented from scratch in PyTorch without high-level training wrappers) paired with a frozen **YOLOv8n** object detector. We investigate whether low-light enhancement improves downstream object detection across Gaussian noise levels ($\sigma \in \{0, 10, 25\}$), perform a single-loss-removed ablation study, and build an adaptive router (comparing a **200-tree Random Forest** and a **Neural MLP**) that selectively assigns no, weak, or strong enhancement per image.
 
 ---
 
@@ -12,7 +12,7 @@ An end-to-end evaluation and adaptive routing framework built on **Zero-DCE** (i
 
 ## 📌 Architectural Overview & Key Findings
 
-1. **Zero-DCE Backbone (`model.py`, `losses.py`, `train.py`):**
+1. **Zero-DCE Backbone (`model.py`, `losses.py`, `train.py`, `enhance.py`):**
    A 7-layer symmetric CNN (`79,416` parameters) that estimates 24 pixel-wise curve parameter maps across 8 iterative quadratic enhancement steps:
    $$LE_n(x) = LE_{n-1}(x) + \alpha_n(x) LE_{n-1}(x)(1 - LE_{n-1}(x))$$
    Trained end-to-end using four custom zero-reference losses with starting weights $W = (1, 10, 5, 200)$:
@@ -26,10 +26,10 @@ An end-to-end evaluation and adaptive routing framework built on **Zero-DCE** (i
 2. **Loss Ablation Study (`ablation_report.py`):**
    Retraining four single-loss-removed variants confirmed that **exposure control ($\mathcal{L}_{exp}$)** and **color constancy ($\mathcal{L}_{col}$)** are the two indispensable terms governing reconstruction quality.
 
-3. **Adaptive Illumination & Noise Router (`features.py`, `regimes.py`, `router.py`):**
+3. **Adaptive Illumination & Noise Router (`features.py`, `regimes.py`, `router.py`, `router_nn.py`, `compare_router.py`, `demo_router.py`):**
    - Extracts **17 global image statistics** from a $256 \times 256$ input copy (mean/std brightness, 7 brightness percentiles, 3 RGB channel means, histogram entropy, gradient energy, robust noise estimate, noise-to-brightness ratio, and dark-pixel fraction).
    - Predicts one of **9 degradation regimes** ($3\text{ darkness levels} \times 3\text{ noise levels }\sigma \in \{0, 10, 25\}$), trained on `7,092` synthetic samples (`1,773` held-out validation samples) generated from 485 LOL and 500 COCO images.
-   - Compares a **200-tree Random Forest** against a **17-64-32-9 Neural MLP** (ReLU, 0.1 dropout, softmax) to route each image to **no enhancement**, **weak enhancement** (`E04_col20`), or **strong enhancement** (`ex_noise`).
+   - Compares a **200-tree Random Forest (`router.py`)** against a **17-64-32-9 Neural MLP (`router_nn.py`)** (ReLU, 0.1 dropout, softmax) to route each image to **no enhancement**, **weak enhancement** (`E04_col20`), or **strong enhancement** (`ex_noise`).
 
 ---
 
@@ -74,10 +74,13 @@ Zero-Reference-Low-Light-Enhancement-from-Scratch/
 ├── losses.py                # Zero-reference losses (spatial, exposure, color, TV)
 ├── train.py                 # Training loop with gradient clipping and preview grids
 ├── enhance.py               # Single-image and batch enhancement inference
-├── ablation_report.py       # Single-loss-removed ablation evaluation script
+├── ablation_report.py       # Single-loss-removed ablation evaluation & plotting
 ├── features.py              # 17-feature global illumination & noise extractor
 ├── regimes.py               # 9-regime degradation generator (LOL + COCO)
-├── router.py                # Random Forest & Neural MLP router training/inference
+├── router.py                # 200-tree Random Forest regime router training/inference
+├── router_nn.py             # 17-64-32-9 Neural MLP regime router training/inference
+├── compare_router.py        # Benchmark comparing RF router, MLP router & fixed baselines
+├── demo_router.py           # Generates side-by-side per-image router decision visuals
 ├── evaluate.py              # PSNR and SSIM evaluation on LOL test pairs
 ├── noise.py                 # Deterministic Gaussian noise injection (sigma = 0, 10, 25)
 ├── detect.py                # Frozen YOLOv8n mAP@0.5 evaluation across 12 ExDark classes
