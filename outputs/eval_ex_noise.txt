@@ -1,0 +1,6 @@
+method             PSNR    SSIM
+no enhancement     7.82   0.189
+gamma 0.4          14.91   0.727
+hist eq            14.41   0.574
+CLAHE              9.55   0.417
+Zero-DCE (ours)    12.03   0.569
