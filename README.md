@@ -22,11 +22,11 @@ An end-to-end evaluation and adaptive routing framework built on **Zero-DCE** (i
    - **Illumination Smoothness Loss ($\mathcal{L}_{tv}$):** Regularizes spatial gradients of the learned curve maps.
 
    $$\mathcal{L}_{total} = W_{spa}\mathcal{L}_{spa} + W_{exp}\mathcal{L}_{exp} + W_{col}\mathcal{L}_{col} + W_{tv}\mathcal{L}_{tv}$$
-
-2. **Loss Ablation Study (`ablation_report.py`):**
+   
+3. **Loss Ablation Study (`ablation_report.py`):**
    Retraining four single-loss-removed variants confirmed that **exposure control ($\mathcal{L}_{exp}$)** and **color constancy ($\mathcal{L}_{col}$)** are the two indispensable terms governing reconstruction quality.
 
-3. **Adaptive Illumination & Noise Router (`features.py`, `regimes.py`, `router.py`, `router_nn.py`, `compare_router.py`, `demo_router.py`):**
+4. **Adaptive Illumination & Noise Router (`features.py`, `regimes.py`, `router.py`, `router_nn.py`, `compare_router.py`, `demo_router.py`):**
    - Extracts **17 global image statistics** from a $256 \times 256$ input copy (mean/std brightness, 7 brightness percentiles, 3 RGB channel means, histogram entropy, gradient energy, robust noise estimate, noise-to-brightness ratio, and dark-pixel fraction).
    - Predicts one of **9 degradation regimes** ($3\text{ darkness levels} \times 3\text{ noise levels }\sigma \in \{0, 10, 25\}$), trained on `7,092` synthetic samples (`1,773` held-out validation samples) generated from 485 LOL and 500 COCO images.
    - Compares a **200-tree Random Forest (`router.py`)** against a **17-64-32-9 Neural MLP (`router_nn.py`)** (ReLU, 0.1 dropout, softmax) to route each image to **no enhancement**, **weak enhancement** (`E04_col20`), or **strong enhancement** (`ex_noise`).
